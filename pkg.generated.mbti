@@ -1,18 +1,19 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitlang/jsonl"
 
 import {
-  "moonbitlang/async/io",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub async fn[R : @io.Reader] each(R, (Json) -> Unit raise) -> Unit
+pub async fn[R : @io.TextReader] each(R, (@json.Json) -> Unit raise) -> Unit
 
-pub fn parse(String) -> Array[Json] raise
+pub fn parse(String) -> Array[@json.Json] raise
 
-pub async fn[R : @io.Reader] read_all(R) -> Array[Json]
+pub async fn[R : @io.TextReader] read_all(R) -> Array[@json.Json]
 
-pub async fn read_stdin() -> Array[Json]
+pub async fn read_stdin() -> Array[@json.Json]
 
 // Errors
 

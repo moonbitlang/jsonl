@@ -5,7 +5,7 @@ JSON, also called NDJSON). Each line is one independent JSON value; this package
 turns such a stream into MoonBit `Json` values using the built-in
 `moonbitlang/core/json` parser.
 
-It is native-only because it reads from `moonbitlang/async/io` streams.
+It is native-only because it reads from `moonbitlang/core/async/io` streams.
 
 ## API
 
@@ -13,11 +13,11 @@ It is native-only because it reads from `moonbitlang/async/io` streams.
   already-buffered text. Blank lines are skipped; the first malformed line
   raises.
 - `each(reader, visit) -> Unit raise` (async) — stream values from any
-  `@io.Reader`, invoking `visit` on each parsed value in order.
+  `@io.TextReader`, invoking `visit` on each parsed value in order.
 - `read_all(reader) -> Array[Json] raise` (async) — collect every value from a
   reader into an array.
 - `read_stdin() -> Array[Json] raise` (async) — collect every value from
-  standard input, so the caller need not import `moonbitlang/async/stdio`.
+  standard input, so the caller need not import `moonbitlang/core/async/stdio`.
 
 ## Buffered Input
 
@@ -40,19 +40,21 @@ test "parse buffered JSON Lines" {
 
 ## Streaming From A Reader
 
-`each` and `read_all` consume any `moonbitlang/async/io` reader — a pipe, a
-socket, `@stdio.stdin`, and so on — one line at a time:
+`each` and `read_all` consume any `moonbitlang/core/async/io` `TextReader` —
+`@stdio.stdin.text`, a file's `.text`, `@io.Utf8Reader(pipe)`, and so on — one
+line at a time:
 
 ```moonbit nocheck
 ///|
 async test "stream JSON Lines from a pipe" {
   @async.with_task_group(group => {
-    let (rd, wr) = @io.pipe()
+    let (rd, wr) = @io.memory_pipe()
+    defer rd.close()
     group.spawn_bg(() => {
-      wr.write("{\"n\": 1}\n{\"n\": 2}\n")
-      wr.close()
+      defer wr.close()
+      wr.write(b"{\"n\": 1}\n{\"n\": 2}\n")
     })
-    let values = @jsonl.read_all(rd)
+    let values = @jsonl.read_all(@io.Utf8Reader(rd))
     assert_eq(values.length(), 2)
   })
 }

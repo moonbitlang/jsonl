@@ -41,7 +41,7 @@ pub fn parse(text : String) -> Array[Json] raise {
 /// Streams newline-delimited JSON values from `reader`, invoking `visit` on each
 /// parsed value in order. Blank lines are skipped. Raises on a malformed line or
 /// on a read error.
-pub async fn[R : @io.Reader] each(
+pub async fn[R : @io.TextReader] each(
   reader : R,
   visit : (Json) -> Unit raise,
 ) -> Unit {
@@ -55,7 +55,7 @@ pub async fn[R : @io.Reader] each(
 
 ///|
 /// Reads every newline-delimited JSON value from `reader` into an array.
-pub async fn[R : @io.Reader] read_all(reader : R) -> Array[Json] {
+pub async fn[R : @io.TextReader] read_all(reader : R) -> Array[Json] {
   let values = []
   each(reader, value => values.push(value))
   values
@@ -66,7 +66,7 @@ pub async fn[R : @io.Reader] read_all(reader : R) -> Array[Json] {
 ///
 /// This is a convenience over [read_all] for the common case of consuming a
 /// program's JSONL output from a pipe, so the caller need not import
-/// `moonbitlang/async/stdio` itself.
+/// `moonbitlang/core/async/stdio` itself.
 pub async fn read_stdin() -> Array[Json] {
-  read_all(@stdio.stdin)
+  read_all(@stdio.stdin.text)
 }

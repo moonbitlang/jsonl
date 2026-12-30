@@ -76,12 +76,13 @@ test "parse returns no values for empty input" {
 ///|
 async test "read_all streams every value from a reader" {
   @async.with_task_group(group => {
-    let (rd, wr) = @io.pipe()
+    let (rd, wr) = @io.memory_pipe()
+    defer rd.close()
     group.spawn_bg(() => {
-      wr.write("{\"n\": 1}\n{\"n\": 2}\n{\"n\": 3}\n")
-      wr.close()
+      defer wr.close()
+      wr.write(b"{\"n\": 1}\n{\"n\": 2}\n{\"n\": 3}\n")
     })
-    let values = @jsonl.read_all(rd)
+    let values = @jsonl.read_all(@io.Utf8Reader(rd))
     assert_eq(values.length(), 3)
     assert_true(values[0] == { "n": 1 })
     assert_true(values[2] == { "n": 3 })
@@ -91,13 +92,14 @@ async test "read_all streams every value from a reader" {
 ///|
 async test "each visits values in order and skips blank lines" {
   @async.with_task_group(group => {
-    let (rd, wr) = @io.pipe()
+    let (rd, wr) = @io.memory_pipe()
+    defer rd.close()
     group.spawn_bg(() => {
-      wr.write("{\"i\": 0}\n\n{\"i\": 1}\n")
-      wr.close()
+      defer wr.close()
+      wr.write(b"{\"i\": 0}\n\n{\"i\": 1}\n")
     })
     let seen = []
-    @jsonl.each(rd, value => seen.push(value))
+    @jsonl.each(@io.Utf8Reader(rd), value => seen.push(value))
     assert_true(seen == [{ "i": 0 }, { "i": 1 }])
   })
 }
