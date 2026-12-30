@@ -13,7 +13,3 @@ keywords = [ "json", "jsonl", "ndjson", "async", "streaming" ]
 description = "Async reader for JSON Lines (newline-delimited JSON) streams."
 
 preferred_target = "native"
-
-import {
-  "moonbitlang/async@0.22.4",
-}
